@@ -1,0 +1,978 @@
+<!DOCTYPE html>
+<html lang="id" class="dark scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>KSPM FEBI | Kelompok Studi Pasar Modal Syariah</title>
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Plus Jakarta Sans', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    colors: {
+                        brand: {
+                            dark: '#030712',
+                            card: 'rgba(15, 23, 42, 0.75)',
+                            emerald: '#10B981',
+                            teal: '#14B8A6',
+                            gold: '#F59E0B',
+                            cyber: '#06B6D4'
+                        }
+                    },
+                    animation: {
+                        'pulse-glow': 'pulseGlow 3s infinite ease-in-out',
+                        'float': 'float 6s infinite ease-in-out',
+                        'scanline': 'scanline 4s linear infinite',
+                    },
+                    keyframes: {
+                        pulseGlow: {
+                            '0%, 100%': { opacity: 0.3, transform: 'scale(1)' },
+                            '50%': { opacity: 0.75, transform: 'scale(1.03)' }
+                        },
+                        float: {
+                            '0%, 100%': { transform: 'translateY(0px)' },
+                            '50%': { transform: 'translateY(-8px)' }
+                        },
+                        scanline: {
+                            '0%': { transform: 'translateY(-100%)' },
+                            '100%': { transform: 'translateY(100%)' }
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    
+    <!-- Chart.js CDN for Market Visualizers -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <style>
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #030712;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #10B981;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #059669;
+        }
+
+        .glass-panel {
+            background: rgba(15, 23, 42, 0.75);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(16, 185, 129, 0.2);
+        }
+
+        .glass-panel-gold {
+            background: rgba(15, 23, 42, 0.75);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(245, 158, 11, 0.25);
+        }
+
+        .glass-panel-hover {
+            transition: all 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .glass-panel-hover:hover {
+            border-color: rgba(16, 185, 129, 0.5);
+            box-shadow: 0 0 35px -5px rgba(16, 185, 129, 0.28);
+            transform: translateY(-4px);
+        }
+
+        .glow-text {
+            text-shadow: 0 0 20px rgba(16, 185, 129, 0.5);
+        }
+
+        .text-gradient-emerald {
+            background: linear-gradient(135deg, #10B981 0%, #14B8A6 40%, #F59E0B 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .text-gradient-gold {
+            background: linear-gradient(135deg, #F59E0B 0%, #FBBF24 50%, #10B981 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        #bg-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            pointer-events: auto;
+        }
+
+        .cyber-corner {
+            position: absolute;
+            width: 12px;
+            height: 12px;
+            border-color: #10B981;
+        }
+    </style>
+</head>
+<body class="bg-brand-dark text-slate-100 font-sans antialiased selection:bg-emerald-500 selection:text-slate-950 overflow-x-hidden">
+
+    <!-- Interactive Glowing Financial Particle Background -->
+    <canvas id="bg-canvas"></canvas>
+
+    <!-- Navigation Header -->
+    <header class="fixed top-0 left-0 right-0 z-50 transition-all duration-300 backdrop-blur-xl bg-slate-950/85 border-b border-emerald-500/20">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-20">
+                
+                <!-- Brand Logo -->
+                <a href="#hero" class="flex items-center gap-3 group">
+                    <div class="w-11 h-11 rounded-xl bg-gradient-to-br from-emerald-500 via-teal-500 to-amber-500 p-[2px] shadow-lg shadow-emerald-500/20 group-hover:shadow-emerald-500/40 transition-all">
+                        <div class="w-full h-full bg-slate-950 rounded-[10px] flex items-center justify-center">
+                            <i class="fa-solid fa-chart-line text-emerald-400 text-lg"></i>
+                        </div>
+                    </div>
+                    <div>
+                        <span class="font-extrabold text-lg tracking-wider text-slate-100">KSPM <span class="text-emerald-400">FEBI</span></span>
+                        <div class="flex items-center gap-1.5 text-[10px] text-amber-400 font-mono">
+                            <span class="w-2 h-2 rounded-full bg-emerald-500 animate-ping"></span>
+                            <span>PASAR MODAL SYARIAH</span>
+                        </div>
+                    </div>
+                </a>
+
+                <!-- Desktop Navigation Links -->
+                <nav class="hidden lg:flex items-center gap-1 bg-slate-900/70 p-1.5 rounded-full border border-slate-800 backdrop-blur-md">
+                    <a href="#hero" class="px-4 py-2 rounded-full text-xs font-semibold text-slate-300 hover:text-emerald-400 hover:bg-slate-800/80 transition-all">Beranda</a>
+                    <a href="#visi-misi" class="px-4 py-2 rounded-full text-xs font-semibold text-slate-300 hover:text-emerald-400 hover:bg-slate-800/80 transition-all">Visi & Misi</a>
+                    <a href="#team-photo" class="px-4 py-2 rounded-full text-xs font-semibold text-amber-400 hover:text-amber-300 hover:bg-slate-800/80 transition-all flex items-center gap-1.5">
+                        <i class="fa-solid fa-users text-xs"></i> Anggota KSPM
+                    </a>
+                    <a href="#divisions" class="px-4 py-2 rounded-full text-xs font-semibold text-slate-300 hover:text-emerald-400 hover:bg-slate-800/80 transition-all">Divisi Organisasi</a>
+                    <a href="#features" class="px-4 py-2 rounded-full text-xs font-semibold text-slate-300 hover:text-emerald-400 hover:bg-slate-800/80 transition-all">Market & Edukasi</a>
+                    <a href="#events" class="px-4 py-2 rounded-full text-xs font-semibold text-slate-300 hover:text-emerald-400 hover:bg-slate-800/80 transition-all">Program Kerja</a>
+                </nav>
+
+                <!-- Quick Action CTA & Mobile Menu Toggle -->
+                <div class="flex items-center gap-3">
+                    <a href="#join" class="hidden sm:inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-xs font-bold text-slate-950 bg-gradient-to-r from-emerald-400 via-teal-400 to-amber-400 hover:from-emerald-300 hover:to-amber-300 shadow-lg shadow-emerald-500/25 transition-all transform hover:scale-105 active:scale-95">
+                        <i class="fa-solid fa-user-plus"></i>
+                        <span>Gabung KSPM</span>
+                    </a>
+
+                    <button id="mobile-menu-btn" aria-label="Buka Menu Navigasi" class="lg:hidden p-2.5 rounded-xl bg-slate-900 border border-slate-800 text-slate-300 hover:text-emerald-400">
+                        <i class="fa-solid fa-bars text-lg"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Mobile Dropdown Menu -->
+        <div id="mobile-menu" class="hidden lg:hidden border-b border-emerald-500/20 bg-slate-950/95 backdrop-blur-2xl px-4 pt-3 pb-6 space-y-2">
+            <a href="#hero" class="mobile-nav-link block px-4 py-2.5 rounded-xl text-sm font-medium text-slate-200 hover:bg-emerald-500/10 hover:text-emerald-400">Beranda</a>
+            <a href="#visi-misi" class="mobile-nav-link block px-4 py-2.5 rounded-xl text-sm font-medium text-slate-200 hover:bg-emerald-500/10 hover:text-emerald-400">Visi & Misi</a>
+            <a href="#team-photo" class="mobile-nav-link block px-4 py-2.5 rounded-xl text-sm font-semibold text-amber-400 hover:bg-amber-500/10">Foto Anggota KSPM</a>
+            <a href="#divisions" class="mobile-nav-link block px-4 py-2.5 rounded-xl text-sm font-medium text-slate-200 hover:bg-emerald-500/10 hover:text-emerald-400">Divisi Organisasi</a>
+            <a href="#features" class="mobile-nav-link block px-4 py-2.5 rounded-xl text-sm font-medium text-slate-200 hover:bg-emerald-500/10 hover:text-emerald-400">Market & Edukasi Hub</a>
+            <a href="#events" class="mobile-nav-link block px-4 py-2.5 rounded-xl text-sm font-medium text-slate-200 hover:bg-emerald-500/10 hover:text-emerald-400">Program Kerja</a>
+            <a href="#join" class="mobile-nav-link block px-4 py-2.5 rounded-xl text-sm font-semibold text-slate-950 bg-emerald-400 text-center">Pendaftaran Anggota</a>
+        </div>
+    </header>
+
+    <!-- Main Content Container -->
+    <main class="relative z-10 pt-24">
+
+        <!-- HERO SECTION -->
+        <section id="hero" class="min-h-[80vh] flex items-center justify-center px-4 sm:px-6 lg:px-8 py-12">
+            <div class="max-w-7xl mx-auto w-full text-center space-y-8">
+                
+                <!-- Status Badge -->
+                <div class="inline-flex items-center gap-2 px-4 py-2 rounded-full glass-panel border-emerald-500/40 text-emerald-400 text-xs font-mono tracking-wider shadow-inner">
+                    <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse"></span>
+                    <span>KELOMPOK STUDI PASAR MODAL • FAKULTAS EKONOMI & BISNIS ISLAM</span>
+                </div>
+
+                <!-- Headline -->
+                <div class="space-y-4 max-w-4xl mx-auto">
+                    <h1 class="text-4xl sm:text-6xl lg:text-7xl font-extrabold tracking-tight text-slate-100 leading-tight">
+                        Wadah Inklusi & Edukasi <br>
+                        <span class="text-gradient-emerald glow-text">Pasar Modal Syariah</span> FEBI
+                    </h1>
+                    <p class="text-base sm:text-xl font-medium text-slate-300 max-w-3xl mx-auto leading-relaxed">
+                        Membangun generasi muda yang terampil, etis, dan profesional dalam analisis investasi syariah, riset emiten DESE OJK, serta pengembangan literasi keuangan Islam.
+                    </p>
+                </div>
+
+                <!-- Stats Grid -->
+                <div class="grid grid-cols-2 md:grid-cols-4 gap-4 max-w-4xl mx-auto pt-4">
+                    <div class="glass-panel p-5 rounded-2xl text-center border-emerald-500/20">
+                        <div class="text-3xl font-extrabold font-mono text-emerald-400">250+</div>
+                        <div class="text-xs text-slate-400 mt-1 font-medium">Alumni & Anggota Aktif</div>
+                    </div>
+                    <div class="glass-panel p-5 rounded-2xl text-center border-teal-500/20">
+                        <div class="text-3xl font-extrabold font-mono text-teal-400">15+</div>
+                        <div class="text-xs text-slate-400 mt-1 font-medium">Program Kerja Tahunan</div>
+                    </div>
+                    <div class="glass-panel p-5 rounded-2xl text-center border-amber-500/20">
+                        <div class="text-3xl font-extrabold font-mono text-amber-400">100%</div>
+                        <div class="text-xs text-slate-400 mt-1 font-medium">Prinsip Bebas Riba</div>
+                    </div>
+                    <div class="glass-panel p-5 rounded-2xl text-center border-cyan-500/20">
+                        <div class="text-3xl font-extrabold font-mono text-cyan-400">10+</div>
+                        <div class="text-xs text-slate-400 mt-1 font-medium">Penghargaan Komunitas</div>
+                    </div>
+                </div>
+
+                <!-- Action CTA -->
+                <div class="flex flex-wrap items-center justify-center gap-4 pt-4">
+                    <a href="#team-photo" class="px-8 py-4 rounded-xl font-bold text-sm bg-gradient-to-r from-amber-500 via-emerald-500 to-teal-500 text-slate-950 shadow-xl shadow-amber-500/20 transition-all transform hover:-translate-y-0.5 flex items-center gap-2">
+                        <i class="fa-solid fa-users"></i> Lihat Foto Anggota Kami
+                    </a>
+                    <a href="#events" class="px-8 py-4 rounded-xl font-bold text-sm glass-panel border-slate-700 hover:border-emerald-500 text-slate-200 hover:text-emerald-400 transition-all flex items-center gap-2">
+                        <i class="fa-solid fa-calendar-check"></i> Program & Event KSPM
+                    </a>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- VISI & MISI SECTION -->
+        <section id="visi-misi" class="py-16 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                
+                <!-- Visi Card -->
+                <div class="glass-panel p-8 rounded-3xl border-emerald-500/30 space-y-4 relative overflow-hidden">
+                    <div class="w-12 h-12 rounded-2xl bg-emerald-500/20 text-emerald-400 flex items-center justify-center text-xl font-bold">
+                        <i class="fa-solid fa-eye"></i>
+                    </div>
+                    <h2 class="text-2xl font-bold text-slate-100">Visi KSPM FEBI</h2>
+                    <p class="text-slate-300 text-sm leading-relaxed">
+                        Menjadi pusat keunggulan studi pasar modal syariah yang unggul, berintegritas, dan inovatif dalam melahirkan akademisi serta praktisi keuangan yang kompeten berbasis Fiqh Muamalah.
+                    </p>
+                </div>
+
+                <!-- Misi Card -->
+                <div class="glass-panel p-8 rounded-3xl border-teal-500/30 space-y-4 relative overflow-hidden">
+                    <div class="w-12 h-12 rounded-2xl bg-teal-500/20 text-teal-400 flex items-center justify-center text-xl font-bold">
+                        <i class="fa-solid fa-bullseye"></i>
+                    </div>
+                    <h2 class="text-2xl font-bold text-slate-100">Misi KSPM FEBI</h2>
+                    <ul class="text-slate-300 text-sm space-y-2.5 list-disc list-inside">
+                        <li>Menyelenggarakan Sekolah Pasar Modal Syariah (SPMS) secara komprehensif.</li>
+                        <li>Mengembangkan kapasitas riset fundamental & teknikal emiten syariah.</li>
+                        <li>Memperluas kemitraan strategis bersama IDX, Sekuritas, dan Industri Keuangan.</li>
+                    </ul>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- 🌟 SEKSI UTAMA DIBAGIAN TENGAH: RESERVED TEAM PHOTO AREA 🌟 -->
+        <section id="team-photo" class="py-20 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
+            
+            <!-- Section Header -->
+            <div class="text-center space-y-3 mb-10">
+                <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full glass-panel-gold text-xs font-mono text-amber-400 border-amber-500/40">
+                    <i class="fa-solid fa-camera text-xs"></i> GALERI KELUARGA BESAR ORGANISASI
+                </div>
+                <h2 class="text-3xl sm:text-5xl font-extrabold text-slate-100 tracking-tight">
+                    Pengurus & Anggota <span class="text-gradient-gold">KSPM FEBI</span>
+                </h2>
+                <p class="text-slate-400 text-sm sm:text-base max-w-2xl mx-auto">
+                    Dokumentasi kebersamaan dan struktur kabinet Kelompok Studi Pasar Modal FEBI Periode 2024/2025.
+                </p>
+            </div>
+
+            <!-- Futuristic Cyber Photo Frame Placeholder -->
+            <div class="relative rounded-3xl p-1 bg-gradient-to-r from-emerald-500 via-amber-400 to-cyan-500 shadow-2xl shadow-emerald-500/20">
+                <div class="bg-slate-950 rounded-[22px] p-4 sm:p-8 relative overflow-hidden">
+                    
+                    <!-- Futuristic Corners -->
+                    <div class="cyber-corner top-3 left-3 border-t-2 border-l-2"></div>
+                    <div class="cyber-corner top-3 right-3 border-t-2 border-r-2"></div>
+                    <div class="cyber-corner bottom-3 left-3 border-b-2 border-l-2"></div>
+                    <div class="cyber-corner bottom-3 right-3 border-b-2 border-r-2"></div>
+
+                    <!-- Photo Display Frame -->
+                    <div class="w-full aspect-[16/9] sm:aspect-[21/9] rounded-2xl bg-slate-900 border border-slate-800 flex flex-col items-center justify-center relative overflow-hidden group">
+                        
+                        <!-- 
+                            ===================================================================
+                            PLACEHOLDER FOTO ANGGOTA KSPM FEBI:
+                            Silakan ganti atribut `src` di bawah dengan URL foto asli anggota Anda.
+                            ===================================================================
+                        -->
+                        <img id="team-photo-img" 
+                             src="https://placehold.co/1200x600/0f172a/10b981?text=BINGKAI+FOTO+SELURUH+ANGGOTA+KSPM+FEBI" 
+                             alt="Foto Seluruh Anggota KSPM FEBI" 
+                             class="w-full h-full object-cover transition-all duration-700 group-hover:scale-105">
+
+                        <!-- Overlay Gradient -->
+                        <div class="absolute inset-0 bg-gradient-to-t from-slate-950 via-slate-950/40 to-transparent opacity-85 group-hover:opacity-60 transition-opacity"></div>
+
+                        <!-- Card Information Overlay -->
+                        <div class="absolute bottom-6 left-6 right-6 flex flex-col sm:flex-row justify-between items-start sm:items-end gap-4">
+                            <div class="space-y-1">
+                                <span class="px-3 py-1 rounded-full bg-emerald-500/20 text-emerald-400 border border-emerald-500/40 text-xs font-mono font-bold inline-block">
+                                    <i class="fa-solid fa-users-viewfinder mr-1.5"></i> PERIODE 2024 / 2025
+                                </span>
+                                <h3 id="photo-title" class="text-xl sm:text-3xl font-extrabold text-slate-100">Keluarga Besar KSPM FEBI</h3>
+                                <p class="text-xs sm:text-sm text-slate-300 italic">"Satu Langkah, Satu Semangat, Majukan Pasar Modal Syariah Indonesia"</p>
+                            </div>
+
+                            <!-- Interactive Photo Link Change Button -->
+                            <div class="flex items-center gap-2">
+                                <button onclick="changePhotoTab('all')" class="px-3 py-2 rounded-xl bg-slate-900/90 border border-emerald-500/40 text-emerald-400 font-mono text-xs hover:bg-emerald-500 hover:text-slate-950 transition-all">
+                                    <i class="fa-solid fa-camera mr-1"></i> Utama
+                                </button>
+                                <button onclick="promptCustomPhoto()" class="px-4 py-2 rounded-xl bg-gradient-to-r from-emerald-500 to-amber-500 text-slate-950 font-bold text-xs shadow-lg hover:brightness-110 transition-all flex items-center gap-1.5">
+                                    <i class="fa-solid fa-link"></i> Pasang Foto Anda
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Photo Sub-tabs & Switcher -->
+                    <div class="mt-6 grid grid-cols-2 sm:grid-cols-4 gap-3">
+                        <button onclick="changePhotoTab('all')" class="photo-tab-btn p-3 rounded-xl glass-panel border-emerald-500/40 text-xs font-bold text-emerald-400 text-center hover:border-emerald-400 transition-all">
+                            <i class="fa-solid fa-users block text-base mb-1"></i> Foto Bersama Kabinet
+                        </button>
+                        <button onclick="changePhotoTab('bph')" class="photo-tab-btn p-3 rounded-xl glass-panel border-slate-800 text-xs font-bold text-slate-300 text-center hover:border-emerald-400 transition-all">
+                            <i class="fa-solid fa-user-shield block text-base mb-1"></i> Pengurus Harian (BPH)
+                        </button>
+                        <button onclick="changePhotoTab('riset')" class="photo-tab-btn p-3 rounded-xl glass-panel border-slate-800 text-xs font-bold text-slate-300 text-center hover:border-emerald-400 transition-all">
+                            <i class="fa-solid fa-chart-pie block text-base mb-1"></i> Divisi Riset & Edukasi
+                        </button>
+                        <button onclick="changePhotoTab('humas')" class="photo-tab-btn p-3 rounded-xl glass-panel border-slate-800 text-xs font-bold text-slate-300 text-center hover:border-emerald-400 transition-all">
+                            <i class="fa-solid fa-bullhorn block text-base mb-1"></i> Divisi Humas & Event
+                        </button>
+                    </div>
+
+                </div>
+            </div>
+
+        </section>
+
+        <!-- DIVISI ORGANISASI KSPM FEBI -->
+        <section id="divisions" class="py-20 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
+            
+            <div class="text-center space-y-3 mb-16">
+                <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full glass-panel text-xs font-mono text-emerald-400 border-emerald-500/30">
+                    <i class="fa-solid fa-sitemap text-xs"></i> STRUKTUR ORGANISASI
+                </div>
+                <h2 class="text-3xl sm:text-5xl font-extrabold text-slate-100 tracking-tight">
+                    Divisi & Pengurus <span class="text-gradient-emerald">KSPM FEBI</span>
+                </h2>
+                <p class="text-slate-400 text-sm sm:text-base max-w-2xl mx-auto">
+                    Struktur pilar divisi yang menggerakkan roda organisasi dan pelayanan edukasi pasar modal syariah.
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                
+                <!-- Divisi 1: Riset & Analisis -->
+                <div class="glass-panel glass-panel-hover p-6 rounded-3xl border-emerald-500/20 space-y-4">
+                    <div class="w-12 h-12 rounded-2xl bg-emerald-500/20 text-emerald-400 flex items-center justify-center text-xl font-bold">
+                        <i class="fa-solid fa-microscope"></i>
+                    </div>
+                    <h3 class="text-xl font-bold text-slate-100">Divisi Riset & Analisis</h3>
+                    <p class="text-xs text-slate-400 leading-relaxed">
+                        Fokus pada penyusunan analisis fundamental & teknikal saham DESE OJK, publikasi artikel riset pasar, dan pendampingan portofolio syariah.
+                    </p>
+                    <div class="pt-2 border-t border-slate-800 flex items-center justify-between text-xs text-emerald-400 font-mono font-semibold">
+                        <span><i class="fa-solid fa-user-check mr-1"></i> 12 Anggota</span>
+                        <span>DESE Specialist</span>
+                    </div>
+                </div>
+
+                <!-- Divisi 2: Edukasi & SPM -->
+                <div class="glass-panel glass-panel-hover p-6 rounded-3xl border-teal-500/20 space-y-4">
+                    <div class="w-12 h-12 rounded-2xl bg-teal-500/20 text-teal-400 flex items-center justify-center text-xl font-bold">
+                        <i class="fa-solid fa-chalkboard-user"></i>
+                    </div>
+                    <h3 class="text-xl font-bold text-slate-100">Divisi Edukasi & SPM</h3>
+                    <p class="text-xs text-slate-400 leading-relaxed">
+                        Penyelenggara utama Sekolah Pasar Modal Syariah (SPMS) Level 1 & 2 bekerja sama dengan BEI (IDX) & Phintraco Sekuritas.
+                    </p>
+                    <div class="pt-2 border-t border-slate-800 flex items-center justify-between text-xs text-teal-400 font-mono font-semibold">
+                        <span><i class="fa-solid fa-user-check mr-1"></i> 15 Anggota</span>
+                        <span>Training Unit</span>
+                    </div>
+                </div>
+
+                <!-- Divisi 3: Humas & Eksternal -->
+                <div class="glass-panel glass-panel-hover p-6 rounded-3xl border-amber-500/20 space-y-4">
+                    <div class="w-12 h-12 rounded-2xl bg-amber-500/20 text-amber-400 flex items-center justify-center text-xl font-bold">
+                        <i class="fa-solid fa-handshake"></i>
+                    </div>
+                    <h3 class="text-xl font-bold text-slate-100">Divisi Humas & Jaringan</h3>
+                    <p class="text-xs text-slate-400 leading-relaxed">
+                        Membangun kolaborasi inter-kampus, studi banding KSPM nasional, serta menjalin kemitraan sponsorship institusi keuangan.
+                    </p>
+                    <div class="pt-2 border-t border-slate-800 flex items-center justify-between text-xs text-amber-400 font-mono font-semibold">
+                        <span><i class="fa-solid fa-user-check mr-1"></i> 10 Anggota</span>
+                        <span>External Relations</span>
+                    </div>
+                </div>
+
+                <!-- Divisi 4: Medkom & Publikasi -->
+                <div class="glass-panel glass-panel-hover p-6 rounded-3xl border-cyan-500/20 space-y-4">
+                    <div class="w-12 h-12 rounded-2xl bg-cyan-500/20 text-cyan-400 flex items-center justify-center text-xl font-bold">
+                        <i class="fa-solid fa-photo-film"></i>
+                    </div>
+                    <h3 class="text-xl font-bold text-slate-100">Divisi Medkom & Desain</h3>
+                    <p class="text-xs text-slate-400 leading-relaxed">
+                        Mengelola media sosial resmi KSPM FEBI, memproduksi konten podcast edukasi finansial, infografis pasar saham, dan dokumentasi visual.
+                    </p>
+                    <div class="pt-2 border-t border-slate-800 flex items-center justify-between text-xs text-cyan-400 font-mono font-semibold">
+                        <span><i class="fa-solid fa-user-check mr-1"></i> 14 Anggota</span>
+                        <span>Media Production</span>
+                    </div>
+                </div>
+
+                <!-- Divisi 5: BPH (Badan Pengurus Harian) -->
+                <div class="glass-panel glass-panel-hover p-6 rounded-3xl border-emerald-500/20 space-y-4">
+                    <div class="w-12 h-12 rounded-2xl bg-emerald-500/20 text-emerald-400 flex items-center justify-center text-xl font-bold">
+                        <i class="fa-solid fa-crown"></i>
+                    </div>
+                    <h3 class="text-xl font-bold text-slate-100">Badan Pengurus Harian</h3>
+                    <p class="text-xs text-slate-400 leading-relaxed">
+                        Ketua Umum, Wakil Ketua, Sekretaris, dan Bendahara Umum yang mengendalikan manajemen operasional dan arah strategis KSPM FEBI.
+                    </p>
+                    <div class="pt-2 border-t border-slate-800 flex items-center justify-between text-xs text-emerald-400 font-mono font-semibold">
+                        <span><i class="fa-solid fa-user-check mr-1"></i> Executive Board</span>
+                        <span>BPH KSPM</span>
+                    </div>
+                </div>
+
+                <!-- Divisi 6: Event & Trading Contest -->
+                <div class="glass-panel glass-panel-hover p-6 rounded-3xl border-amber-500/20 space-y-4">
+                    <div class="w-12 h-12 rounded-2xl bg-amber-500/20 text-amber-400 flex items-center justify-center text-xl font-bold">
+                        <i class="fa-solid fa-trophy"></i>
+                    </div>
+                    <h3 class="text-xl font-bold text-slate-100">Divisi Event & Kompetisi</h3>
+                    <p class="text-xs text-slate-400 leading-relaxed">
+                        Penyelenggara Sharia Stock Trading Contest, seminar nasional pasar modal, serta workshop investasi mahasiswa.
+                    </p>
+                    <div class="pt-2 border-t border-slate-800 flex items-center justify-between text-xs text-amber-400 font-mono font-semibold">
+                        <span><i class="fa-solid fa-user-check mr-1"></i> 10 Anggota</span>
+                        <span>Event Manager</span>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- MARKET TRACKER & EDUKASI SIMULATOR -->
+        <section id="features" class="py-20 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
+            
+            <div class="text-center space-y-3 mb-12">
+                <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full glass-panel text-xs font-mono text-cyan-400 border-cyan-500/30">
+                    <i class="fa-solid fa-chart-candlestick"></i> SHARIA MARKET HUB
+                </div>
+                <h2 class="text-3xl sm:text-5xl font-extrabold text-slate-100 tracking-tight">
+                    Fitur Simulasi <span class="text-gradient-emerald">Pasar Modal Syariah</span>
+                </h2>
+                <p class="text-slate-400 text-sm sm:text-base max-w-2xl mx-auto">
+                    Live visualizer pergerakan indeks saham syariah (ISSI) & kalkulator zakat saham buatan KSPM FEBI.
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+                
+                <!-- Chart Area (7 Cols) -->
+                <div class="lg:col-span-7 glass-panel p-6 sm:p-8 rounded-3xl border-emerald-500/30 flex flex-col justify-between">
+                    <div>
+                        <div class="flex flex-wrap items-center justify-between gap-4 mb-6">
+                            <div>
+                                <h3 class="text-xl font-bold text-slate-100">ISSI Market Tracker & Proyeksi</h3>
+                                <p class="text-xs text-slate-400">Simulasi Tren Indeks Saham Syariah Indonesia</p>
+                            </div>
+                            <div class="flex items-center gap-1 bg-slate-900 p-1 rounded-xl border border-slate-800">
+                                <button id="btn-chart-trend" onclick="switchChartMode('trend')" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-emerald-500 text-slate-950 transition-all">Pergerakan Indeks</button>
+                                <button id="btn-chart-allocation" onclick="switchChartMode('allocation')" class="px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-400 hover:text-slate-100 transition-all">Alokasi Portofolio</button>
+                            </div>
+                        </div>
+
+                        <div class="relative w-full h-[300px] bg-slate-950/40 rounded-2xl p-4 border border-slate-800">
+                            <canvas id="kspmMarketChart"></canvas>
+                        </div>
+                    </div>
+
+                    <div id="chart-footnote" class="mt-4 pt-4 border-t border-slate-800 flex items-center justify-between text-xs text-slate-400">
+                        <span><i class="fa-solid fa-circle-info text-emerald-400 mr-1.5"></i> Data diperbarui secara berkala oleh Divisi Riset KSPM</span>
+                        <span class="font-mono text-emerald-400 font-semibold">100% Saham DESE</span>
+                    </div>
+                </div>
+
+                <!-- Zakat & Screening Widget (5 Cols) -->
+                <div class="lg:col-span-5 glass-panel p-6 sm:p-8 rounded-3xl border-amber-500/30 space-y-6">
+                    <div class="flex items-center justify-between pb-3 border-b border-slate-800">
+                        <div class="flex items-center gap-3">
+                            <div class="w-10 h-10 rounded-xl bg-amber-500/20 text-amber-400 flex items-center justify-center text-lg font-bold">
+                                ☪
+                            </div>
+                            <div>
+                                <h3 class="text-lg font-bold text-slate-100">Kalkulator Zakat Saham</h3>
+                                <p class="text-xs text-slate-400">Standar Majelis Ulama Indonesia & Baznas</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="space-y-4">
+                        <div>
+                            <label class="block text-xs font-mono text-slate-300 mb-1">Nilai Total Portofolio Saham (IDR)</label>
+                            <input type="number" id="calc-asset" value="100000000" oninput="calculateZakat()" 
+                                class="w-full px-4 py-2.5 bg-slate-950 border border-slate-800 rounded-xl text-slate-100 font-mono text-sm focus:outline-none focus:border-amber-400 transition-all">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-mono text-slate-300 mb-1">Harga Emas per Gram (IDR)</label>
+                            <input type="number" id="calc-gold-price" value="1350000" oninput="calculateZakat()" 
+                                class="w-full px-4 py-2.5 bg-slate-950 border border-slate-800 rounded-xl text-slate-100 font-mono text-sm focus:outline-none focus:border-amber-400 transition-all">
+                        </div>
+                    </div>
+
+                    <div class="p-4 rounded-2xl bg-slate-950/80 border border-amber-500/30 space-y-3">
+                        <div class="flex justify-between items-center text-xs">
+                            <span class="text-slate-400">Nisab Zakat (85 Gram Emas):</span>
+                            <span id="output-nisab" class="font-mono text-slate-200 font-bold">Rp 114.750.000</span>
+                        </div>
+                        <div class="flex justify-between items-center text-xs">
+                            <span class="text-slate-400">Status Wajib:</span>
+                            <span id="output-status" class="px-2 py-0.5 rounded text-[11px] font-bold bg-amber-500/20 text-amber-400 font-mono">Wajib Zakat</span>
+                        </div>
+                        <div class="pt-2 border-t border-slate-800 flex justify-between items-baseline">
+                            <span class="text-xs font-bold text-slate-300">Zakat Saham Wajib (2.5%):</span>
+                            <span id="output-zakat-val" class="text-xl font-bold font-mono text-emerald-400">Rp 2.500.000</span>
+                        </div>
+                    </div>
+
+                </div>
+
+            </div>
+        </section>
+
+        <!-- PROGRAM KERJA & EVENTS SECTION -->
+        <section id="events" class="py-20 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
+            
+            <div class="text-center space-y-3 mb-12">
+                <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full glass-panel text-xs font-mono text-amber-400 border-amber-500/30">
+                    <i class="fa-solid fa-calendar-days text-xs"></i> AGENDA ORGANISASI
+                </div>
+                <h2 class="text-3xl sm:text-5xl font-extrabold text-slate-100 tracking-tight">
+                    Program Kerja <span class="text-gradient-gold">Unggulan KSPM</span>
+                </h2>
+                <p class="text-slate-400 text-sm sm:text-base max-w-2xl mx-auto">
+                    Rangkaian kegiatan edukasi, kompetisi, dan pengabdian masyarakat KSPM FEBI.
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                
+                <!-- Event 1 -->
+                <div class="glass-panel glass-panel-hover p-6 rounded-3xl border-emerald-500/20 flex flex-col justify-between">
+                    <div class="space-y-4">
+                        <span class="px-3 py-1 rounded-md bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 text-xs font-mono font-bold">SPMS 2024</span>
+                        <h3 class="text-lg font-bold text-slate-100">Sekolah Pasar Modal Syariah Level 1 & 2</h3>
+                        <p class="text-xs text-slate-400 leading-relaxed">
+                            Pelatihan langsung pembuatan RDN syariah, teknik membaca orderbook, serta Fiqh Muamalah transaksi saham bersama IDX.
+                        </p>
+                    </div>
+                    <div class="pt-6 border-t border-slate-800/80 mt-4 flex items-center justify-between text-xs">
+                        <span class="text-slate-400"><i class="fa-solid fa-clock text-emerald-400 mr-1"></i> Oktober 2024</span>
+                        <span class="text-emerald-400 font-bold">150+ Peserta</span>
+                    </div>
+                </div>
+
+                <!-- Event 2 -->
+                <div class="glass-panel glass-panel-hover p-6 rounded-3xl border-teal-500/20 flex flex-col justify-between">
+                    <div class="space-y-4">
+                        <span class="px-3 py-1 rounded-md bg-teal-500/10 text-teal-400 border border-teal-500/20 text-xs font-mono font-bold">Trading Challenge</span>
+                        <h3 class="text-lg font-bold text-slate-100">Sharia Stock Competition FEBI</h3>
+                        <p class="text-xs text-slate-400 leading-relaxed">
+                            Kompetisi simulasi investasi emiten DESE dengan penilaian rasio Risk-Reward dan analisis laporan keuangan komprehensif.
+                        </p>
+                    </div>
+                    <div class="pt-6 border-t border-slate-800/80 mt-4 flex items-center justify-between text-xs">
+                        <span class="text-slate-400"><i class="fa-solid fa-clock text-teal-400 mr-1"></i> November 2024</span>
+                        <span class="text-teal-400 font-bold">Nasional</span>
+                    </div>
+                </div>
+
+                <!-- Event 3 -->
+                <div class="glass-panel glass-panel-hover p-6 rounded-3xl border-amber-500/20 flex flex-col justify-between">
+                    <div class="space-y-4">
+                        <span class="px-3 py-1 rounded-md bg-amber-500/10 text-amber-400 border border-amber-500/20 text-xs font-mono font-bold">Webinar Series</span>
+                        <h3 class="text-lg font-bold text-slate-100">KSPM Financial Talk: Bebas Riba di Era Digital</h3>
+                        <p class="text-xs text-slate-400 leading-relaxed">
+                            Diskusi interaktif bersama analis sekuritas senior mengenai strategi financial planning syariah bagi generasi gen-Z.
+                        </p>
+                    </div>
+                    <div class="pt-6 border-t border-slate-800/80 mt-4 flex items-center justify-between text-xs">
+                        <span class="text-slate-400"><i class="fa-solid fa-clock text-amber-400 mr-1"></i> Des 2024</span>
+                        <span class="text-amber-400 font-bold">Online Zoom</span>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- JOIN / CONTACT SECTION -->
+        <section id="join" class="py-20 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
+            <div class="glass-panel rounded-3xl p-8 sm:p-12 border-emerald-500/30 relative overflow-hidden">
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 relative z-10">
+                    
+                    <div class="lg:col-span-5 space-y-6">
+                        <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-emerald-500/10 text-xs font-mono text-emerald-400 border border-emerald-500/30">
+                            <i class="fa-solid fa-paper-plane"></i> OPEN RECRUITMENT & KERJA SAMA
+                        </div>
+                        <h2 class="text-3xl sm:text-4xl font-extrabold text-slate-100 tracking-tight">
+                            Bergabung Bersama <span class="text-gradient-emerald">KSPM FEBI</span>
+                        </h2>
+                        <p class="text-slate-400 text-sm leading-relaxed">
+                            Kirimkan pertanyaan, tawaran kolaborasi event, atau pendaftaran keanggotaan baru pengurus KSPM FEBI.
+                        </p>
+
+                        <div class="space-y-3 pt-2 text-xs">
+                            <div class="flex items-center gap-3">
+                                <div class="w-9 h-9 rounded-xl bg-slate-900 border border-slate-800 flex items-center justify-center text-emerald-400">
+                                    <i class="fa-solid fa-location-dot"></i>
+                                </div>
+                                <div>
+                                    <span class="text-slate-400 block font-mono">SEKRETARIAT</span>
+                                    <span class="text-slate-200 font-semibold">Gedung Student Center FEBI, Lt. 2</span>
+                                </div>
+                            </div>
+                            <div class="flex items-center gap-3">
+                                <div class="w-9 h-9 rounded-xl bg-slate-900 border border-slate-800 flex items-center justify-center text-emerald-400">
+                                    <i class="fa-solid fa-envelope"></i>
+                                </div>
+                                <div>
+                                    <span class="text-slate-400 block font-mono">EMAIL ORGANISASI</span>
+                                    <span class="text-slate-200 font-semibold">kspm@febi.ac.id</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="lg:col-span-7 bg-slate-950/70 p-6 sm:p-8 rounded-2xl border border-slate-800">
+                        <form id="kspm-form" onsubmit="handleFormSubmit(event)" class="space-y-4">
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                <div>
+                                    <label class="block text-xs font-mono text-slate-300 mb-1">Nama Lengkap</label>
+                                    <input type="text" required placeholder="Ahmad Zaki" class="w-full px-4 py-3 bg-slate-900 border border-slate-800 rounded-xl text-slate-100 text-sm focus:outline-none focus:border-emerald-400">
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-mono text-slate-300 mb-1">NIM / Instansi</label>
+                                    <input type="text" required placeholder="2110801002" class="w-full px-4 py-3 bg-slate-900 border border-slate-800 rounded-xl text-slate-100 text-sm focus:outline-none focus:border-emerald-400">
+                                </div>
+                            </div>
+
+                            <div>
+                                <label class="block text-xs font-mono text-slate-300 mb-1">Tujuan Pesan</label>
+                                <select class="w-full px-4 py-3 bg-slate-900 border border-slate-800 rounded-xl text-slate-100 text-sm focus:outline-none focus:border-emerald-400">
+                                    <option value="recruitment">Pendaftaran Anggota KSPM</option>
+                                    <option value="partnership">Kerja Sama & Sponsorship Event</option>
+                                    <option value="spms">Pertanyaan Sekolah Pasar Modal (SPMS)</option>
+                                </select>
+                            </div>
+
+                            <div>
+                                <label class="block text-xs font-mono text-slate-300 mb-1">Pesan / Catatan</label>
+                                <textarea rows="3" required placeholder="Tuliskan alasan atau bentuk kolaborasi Anda..." class="w-full px-4 py-3 bg-slate-900 border border-slate-800 rounded-xl text-slate-100 text-sm focus:outline-none focus:border-emerald-400"></textarea>
+                            </div>
+
+                            <button type="submit" class="w-full py-3.5 rounded-xl font-bold text-sm bg-gradient-to-r from-emerald-500 to-teal-500 text-slate-950 shadow-lg shadow-emerald-500/20 hover:brightness-110 transition-all">
+                                <i class="fa-solid fa-paper-plane mr-2"></i> Kirim Formulir Ke KSPM FEBI
+                            </button>
+                        </form>
+                    </div>
+
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- FOOTER -->
+    <footer class="relative z-10 border-t border-slate-800/80 bg-slate-950 py-10 px-4 sm:px-6 lg:px-8 text-center text-xs text-slate-400 space-y-4">
+        <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4">
+            <div class="flex items-center gap-2 font-mono">
+                <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+                <span class="text-slate-200 font-bold">KSPM FEBI</span>
+                <span>• Kelompok Studi Pasar Modal Syariah</span>
+            </div>
+            <p class="text-slate-400 italic">
+                "Literasi Pasar Modal Syariah Terdepan, Berintegritas, Bebas Riba."
+            </p>
+            <div>
+                &copy; 2026 KSPM FEBI. All Rights Reserved.
+            </div>
+        </div>
+    </footer>
+
+    <!-- TOAST NOTIFICATION BOX -->
+    <div id="toast" class="fixed bottom-6 right-6 z-50 hidden glass-panel border-emerald-500/50 p-4 rounded-2xl shadow-2xl text-xs text-slate-100 max-w-sm flex items-center gap-3">
+        <div class="w-8 h-8 rounded-xl bg-emerald-500/20 text-emerald-400 flex items-center justify-center text-base">
+            <i class="fa-solid fa-circle-check"></i>
+        </div>
+        <div id="toast-msg" class="font-medium"></div>
+    </div>
+
+    <!-- JAVASCRIPT LOGIC -->
+    <script>
+        /* Canvas Financial Wave Background */
+        const canvas = document.getElementById('bg-canvas');
+        const ctx = canvas.getContext('2d');
+
+        let width = canvas.width = window.innerWidth;
+        let height = canvas.height = window.innerHeight;
+
+        window.addEventListener('resize', () => {
+            width = canvas.width = window.innerWidth;
+            height = canvas.height = window.innerHeight;
+            initNodes();
+        });
+
+        const mouse = { x: width / 2, y: height / 2, radius: 150 };
+        window.addEventListener('mousemove', (e) => {
+            mouse.x = e.clientX;
+            mouse.y = e.clientY;
+        });
+
+        class Node {
+            constructor() {
+                this.x = Math.random() * width;
+                this.y = Math.random() * height;
+                this.vx = (Math.random() - 0.5) * 0.6;
+                this.vy = (Math.random() - 0.5) * 0.6;
+                this.radius = Math.random() * 2 + 1;
+                this.color = Math.random() > 0.3 ? '#10B981' : '#F59E0B';
+            }
+
+            update() {
+                this.x += this.vx;
+                this.y += this.vy;
+                if (this.x < 0 || this.x > width) this.vx *= -1;
+                if (this.y < 0 || this.y > height) this.vy *= -1;
+            }
+
+            draw() {
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, this.radius, 0, Math.PI * 2);
+                ctx.fillStyle = this.color;
+                ctx.globalAlpha = 0.5;
+                ctx.fill();
+            }
+        }
+
+        let nodes = [];
+        function initNodes() {
+            nodes = [];
+            const count = Math.floor((width * height) / 18000);
+            for (let i = 0; i < count; i++) {
+                nodes.push(new Node());
+            }
+        }
+        initNodes();
+
+        let waveOffset = 0;
+        function animateCanvas() {
+            ctx.clearRect(0, 0, width, height);
+
+            ctx.beginPath();
+            ctx.strokeStyle = 'rgba(16, 185, 129, 0.1)';
+            ctx.lineWidth = 3;
+            waveOffset += 0.01;
+            for (let x = 0; x < width; x += 10) {
+                const y = Math.sin(x * 0.003 + waveOffset) * 50 + Math.cos(x * 0.001) * 35 + height * 0.65;
+                if (x === 0) ctx.moveTo(x, y);
+                else ctx.lineTo(x, y);
+            }
+            ctx.stroke();
+
+            for (let i = 0; i < nodes.length; i++) {
+                nodes[i].update();
+                nodes[i].draw();
+                for (let j = i + 1; j < nodes.length; j++) {
+                    const dx = nodes[i].x - nodes[j].x;
+                    const dy = nodes[i].y - nodes[j].y;
+                    const dist = Math.sqrt(dx * dx + dy * dy);
+                    if (dist < 110) {
+                        ctx.beginPath();
+                        ctx.moveTo(nodes[i].x, nodes[i].y);
+                        ctx.lineTo(nodes[j].x, nodes[j].y);
+                        ctx.strokeStyle = '#10B981';
+                        ctx.globalAlpha = (1 - dist / 110) * 0.15;
+                        ctx.lineWidth = 0.8;
+                        ctx.stroke();
+                    }
+                }
+            }
+            ctx.globalAlpha = 1.0;
+            requestAnimationFrame(animateCanvas);
+        }
+
+        window.onload = function() {
+            animateCanvas();
+            initKspmChart();
+            calculateZakat();
+        };
+
+        /* Mobile Nav Toggle */
+        const mobileBtn = document.getElementById('mobile-menu-btn');
+        const mobileMenu = document.getElementById('mobile-menu');
+        mobileBtn.addEventListener('click', () => mobileMenu.classList.toggle('hidden'));
+
+        /* Team Photo Switcher & Custom Link Setter */
+        function changePhotoTab(type) {
+            const imgElem = document.getElementById('team-photo-img');
+            const titleElem = document.getElementById('photo-title');
+
+            if (type === 'all') {
+                imgElem.src = "https://placehold.co/1200x600/0f172a/10b981?text=FOTO+SELURUH+ANGGOTA+KSPM+FEBI";
+                titleElem.innerText = "Keluarga Besar KSPM FEBI";
+            } else if (type === 'bph') {
+                imgElem.src = "https://placehold.co/1200x600/0f172a/f59e0b?text=FOTO+BADAN+PENGURUS+HARIAN+(BPH)";
+                titleElem.innerText = "Badan Pengurus Harian KSPM";
+            } else if (type === 'riset') {
+                imgElem.src = "https://placehold.co/1200x600/0f172a/14b8a6?text=FOTO+DIVISI+RISET+%26+EDUKASI";
+                titleElem.innerText = "Divisi Riset & Edukasi";
+            } else if (type === 'humas') {
+                imgElem.src = "https://placehold.co/1200x600/0f172a/06b6d4?text=FOTO+DIVISI+HUMAS+%26+EVENT";
+                titleElem.innerText = "Divisi Humas & Event";
+            }
+            showToast("Menampilkan: " + titleElem.innerText);
+        }
+
+        function promptCustomPhoto() {
+            const userUrl = prompt("Masukkan URL Gambar / Foto Anggota KSPM FEBI Anda:");
+            if (userUrl && userUrl.trim() !== "") {
+                document.getElementById('team-photo-img').src = userUrl;
+                showToast("Foto anggota KSPM FEBI berhasil diperbarui!");
+            }
+        }
+
+        /* Chart.js for KSPM Market Visualizer */
+        let kspmChart;
+        function initKspmChart() {
+            const ctxMain = document.getElementById('kspmMarketChart').getContext('2d');
+            const grad = ctxMain.createLinearGradient(0, 0, 0, 250);
+            grad.addColorStop(0, 'rgba(16, 185, 129, 0.4)');
+            grad.addColorStop(1, 'rgba(16, 185, 129, 0.0)');
+
+            kspmChart = new Chart(ctxMain, {
+                type: 'line',
+                data: {
+                    labels: ['Q1 2023', 'Q2 2023', 'Q3 2023', 'Q4 2023', 'Q1 2024', 'Q2 2024', 'Q3 2024', 'Q4 2024'],
+                    datasets: [{
+                        label: 'Indeks Saham Syariah Indonesia (ISSI)',
+                        data: [200, 204.5, 208.1, 207.0, 212.3, 215.8, 218.0, 222.4],
+                        borderColor: '#10B981',
+                        borderWidth: 3,
+                        backgroundColor: grad,
+                        fill: true,
+                        tension: 0.35,
+                        pointBackgroundColor: '#F59E0B'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { labels: { color: '#94A3B8' } } },
+                    scales: {
+                        x: { grid: { color: 'rgba(51,65,85,0.4)' }, ticks: { color: '#94A3B8' } },
+                        y: { grid: { color: 'rgba(51,65,85,0.4)' }, ticks: { color: '#94A3B8' } }
+                    }
+                }
+            });
+        }
+
+        function switchChartMode(mode) {
+            const btnTrend = document.getElementById('btn-chart-trend');
+            const btnAlloc = document.getElementById('btn-chart-allocation');
+
+            if (mode === 'trend') {
+                btnTrend.className = "px-3 py-1.5 rounded-lg text-xs font-semibold bg-emerald-500 text-slate-950 transition-all";
+                btnAlloc.className = "px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-400 hover:text-slate-100 transition-all";
+                kspmChart.config.type = 'line';
+                kspmChart.data = {
+                    labels: ['Q1 2023', 'Q2 2023', 'Q3 2023', 'Q4 2023', 'Q1 2024', 'Q2 2024', 'Q3 2024', 'Q4 2024'],
+                    datasets: [{
+                        label: 'Indeks Saham Syariah Indonesia (ISSI)',
+                        data: [200, 204.5, 208.1, 207.0, 212.3, 215.8, 218.0, 222.4],
+                        borderColor: '#10B981',
+                        borderWidth: 3,
+                        fill: true,
+                        pointBackgroundColor: '#F59E0B'
+                    }]
+                };
+            } else {
+                btnAlloc.className = "px-3 py-1.5 rounded-lg text-xs font-semibold bg-emerald-500 text-slate-950 transition-all";
+                btnTrend.className = "px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-400 hover:text-slate-100 transition-all";
+                kspmChart.config.type = 'doughnut';
+                kspmChart.data = {
+                    labels: ['Saham DESE (60%)', 'Sukuk Ritel (25%)', 'Reksa Dana Syariah (15%)'],
+                    datasets: [{
+                        data: [60, 25, 15],
+                        backgroundColor: ['#10B981', '#F59E0B', '#14B8A6'],
+                        borderColor: '#030712'
+                    }]
+                };
+            }
+            kspmChart.update();
+        }
+
+        /* Zakat Calculator Logic */
+        function calculateZakat() {
+            const asset = parseFloat(document.getElementById('calc-asset').value) || 0;
+            const goldPrice = parseFloat(document.getElementById('calc-gold-price').value) || 1350000;
+            const nisabValue = 85 * goldPrice;
+
+            document.getElementById('output-nisab').innerText = 'Rp ' + nisabValue.toLocaleString('id-ID');
+
+            if (asset >= nisabValue) {
+                const zakatDue = asset * 0.025;
+                document.getElementById('output-status').innerText = "Wajib Zakat";
+                document.getElementById('output-status').className = "px-2 py-0.5 rounded text-[11px] font-bold bg-emerald-500/20 text-emerald-400 font-mono";
+                document.getElementById('output-zakat-val').innerText = 'Rp ' + Math.round(zakatDue).toLocaleString('id-ID');
+            } else {
+                document.getElementById('output-status').innerText = "Belum Wajib Nisab";
+                document.getElementById('output-status').className = "px-2 py-0.5 rounded text-[11px] font-bold bg-slate-800 text-slate-400 font-mono";
+                document.getElementById('output-zakat-val').innerText = 'Rp 0';
+            }
+        }
+
+        function showToast(message) {
+            const toast = document.getElementById('toast');
+            document.getElementById('toast-msg').innerText = message;
+            toast.classList.remove('hidden');
+            setTimeout(() => toast.classList.add('hidden'), 3500);
+        }
+
+        function handleFormSubmit(e) {
+            e.preventDefault();
+            showToast("Pendaftaran / Pesan Anda telah diterima sekretariat KSPM FEBI!");
+            document.getElementById('kspm-form').reset();
+        }
+    </script>
+</body>
+</html>

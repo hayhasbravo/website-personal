@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<title>Kuesioner Penelitian - Persepsi Mahasiswa terhadap Saham Syariah</title>
+<style>
+  body { font-family: Arial, sans-serif; max-width: 800px; margin: 20px auto; padding: 20px; background: #f7f7f7; }
+  h1 { color: #1f4e79; }
+  h2 { color: #2e74b5; border-bottom: 2px solid #2e74b5; padding-bottom: 4px; }
+  .card { background: #fff; padding: 16px; margin: 12px 0; border-radius: 8px; box-shadow: 0 1px 3px rgba(0,0,0,.1); }
+  label { display: block; margin: 8px 0 4px; font-weight: bold; }
+  .likert { display: flex; gap: 12px; flex-wrap: wrap; }
+  .likert label { font-weight: normal; }
+  select, input[type=text] { padding: 6px; width: 100%; max-width: 300px; }
+  button { background: #1f4e79; color: #fff; padding: 10px 20px; border: none; border-radius: 6px; cursor: pointer; font-size: 16px; }
+  button:hover { background: #163a5a; }
+  #result { margin-top: 20px; padding: 16px; background: #e8f4e8; border-radius: 8px; display: none; }
+</style>
+</head>
+<body>
+<h1>KUESIONER PENELITIAN</h1>
+<p><strong>Persepsi Mahasiswa terhadap Saham Syariah</strong><br>
+Studi pada Anggota Kelompok Studi Pasar Modal UIN Fatmawati Sukarno Bengkulu</p>
+<div class="card">
+<p><strong>Petunjuk:</strong> Isilah kuesioner ini dengan jujur sesuai dengan kondisi Anda. Pilih salah satu jawaban yang paling sesuai. Pengisian membutuhkan waktu ±5 menit. Jawaban Anda bersifat rahasia dan hanya digunakan untuk kepentingan penelitian.</p>
+</div>
+
+<form id="qform">
+<h2>BAGIAN A – PROFIL RESPONDEN</h2>
+<div class="card">
+<label>A1. Jenis kelamin</label>
+<select name="A1" required>
+  <option value="">-- pilih --</option>
+  <option>Laki-laki</option><option>Perempuan</option>
+</select>
+<label>A2. Semester</label>
+<select name="A2" required>
+  <option value="">-- pilih --</option>
+  <option>1–2</option><option>3–4</option><option>5–6</option><option>7–8</option>
+</select>
+<label>A3. Lama menjadi anggota organisasi</label>
+<select name="A3" required>
+  <option value="">-- pilih --</option>
+  <option>Kurang dari 6 bulan</option><option>6–12 bulan</option><option>Lebih dari 1 tahun</option>
+</select>
+<label>A4. Pernah investasi saham syariah?</label>
+<select name="A4" required>
+  <option value="">-- pilih --</option>
+  <option>Ya</option><option>Tidak</option>
+</select>
+<label>A5. Sumber informasi saham syariah</label>
+<select name="A5" required>
+  <option value="">-- pilih --</option>
+  <option>Organisasi</option><option>Sosial media</option><option>Dosen</option><option>Lainnya</option>
+</select>
+</div>
+
+<h2>Skala jawaban (Bagian B–G)</h2>
+<p>1 = Sangat Tidak Setuju, 2 = Tidak Setuju, 3 = Netral, 4 = Setuju, 5 = Sangat Setuju</p>
+
+<script>
+const sections = [
+ {title:"BAGIAN B – PENGETAHUAN SAHAM SYARIAH", qs:[
+  ["B1","Saya memahami definisi saham syariah."],
+  ["B2","Saya memahami perbedaan saham syariah dan konvensional."],
+  ["B3","Saya mengetahui daftar saham syariah (JII/ISSI)."],
+  ["B4","Saya memahami risiko investasi saham syariah."]]},
+ {title:"BAGIAN C – KEPERCAYAAN", qs:[
+  ["C1","Saya percaya saham syariah sesuai prinsip Islam."],
+  ["C2","Saya percaya pengawasan syariah (DPS) efektif."],
+  ["C3","Saya percaya saham syariah tidak mengandung riba."]]},
+ {title:"BAGIAN D – PERSEPSI RISIKO", qs:[
+  ["D1","Investasi saham syariah berisiko tinggi."],
+  ["D2","Saya khawatir kehilangan modal."],
+  ["D3","Saya khawatir status halal saham berubah."]]},
+ {title:"BAGIAN E – AKSES INFORMASI", qs:[
+  ["E1","Organisasi sering memberikan edukasi saham syariah."],
+  ["E2","Saya mudah mendapat info saham syariah dari organisasi."],
+  ["E3","Saya aktif mengikuti sosial media pasar modal syariah."]]},
+ {title:"BAGIAN F – PERSEPSI UMUM", qs:[
+  ["F1","Saham syariah adalah instrumen investasi yang baik."],
+  ["F2","Saham syariah sesuai dengan nilai-nilai Islam."],
+  ["F3","Saham syariah memberikan return yang kompetitif."],
+  ["F4","Saham syariah layak menjadi pilihan investasi jangka panjang."]]},
+ {title:"BAGIAN G – MINAT INVESTASI", qs:[
+  ["G1","Saya berminat berinvestasi saham syariah."],
+  ["G2","Saya berencana membuka rekening efek syariah."],
+  ["G3","Saya akan berinvestasi saham syariah dalam 6 bulan ke depan."]]}
+];
+document.write('<!--sections-->');
+</script>
+
+<script>
+sections.forEach(sec => {
+  document.write('<h2>'+sec.title+'</h2>');
+  sec.qs.forEach(([code, text]) => {
+    document.write('<div class="card"><label>'+code+'. '+text+'</label><div class="likert">');
+    for (let i=1;i<=5;i++){
+      document.write('<label><input type="radio" name="'+code+'" value="'+i+'" required> '+i+'</label>');
+    }
+    document.write('</div></div>');
+  });
+});
+</script>
+
+<button type="submit">Kirim Jawaban</button>
+</form>
+
+<div id="result"></div>
+
+<script>
+document.getElementById('qform').addEventListener('submit', function(e){
+  e.preventDefault();
+  const fd = new FormData(this);
+  let rows = [];
+  let header = [];
+  for (let [k,v] of fd.entries()){ header.push(k); rows.push(v); }
+  // CSV
+  let csv = header.join(',') + '\n' + rows.join(',') + '\n';
+  const blob = new Blob([csv], {type:'text/csv'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = 'jawaban_kuesioner.csv';
+  a.click();
+  URL.revokeObjectURL(url);
+  document.getElementById('result').style.display='block';
+  document.getElementById('result').innerHTML = '<strong>Terima kasih!</strong> Jawaban Anda telah disimpan sebagai file CSV (jawaban_kuesioner.csv). Silakan kirim file tersebut ke peneliti.';
+});
+</script>
+
+<p style="margin-top:30px; font-style:italic;">Terima kasih atas partisipasi Anda. Jawaban Anda sangat berarti bagi penelitian ini.</p>
+</body>
+</html>
